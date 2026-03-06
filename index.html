@@ -1,0 +1,673 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظومة التقييم الأسبوعي الشامل للمدارس</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap');
+
+        :root {
+            --primary: #0f4c81;
+            --primary-hover: #1660a0;
+            --secondary: #d4af37;
+            --bg-gradient: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            --panel-bg: rgba(255, 255, 255, 0.85);
+            --border-color: #bcd0e8;
+            --text-main: #2c3e50;
+            --danger: #e74c3c;
+            --success: #27ae60;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; outline: none; }
+
+        body {
+            background: var(--bg-gradient); color: var(--text-main);
+            min-height: 100vh; display: flex; flex-direction: column; padding: 20px;
+        }
+
+        /* 3D Main Title */
+        .main-title {
+            text-align: center; font-size: 3rem; font-weight: 900; color: var(--primary);
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0px #fff, 4px 4px 0px #b0c4de, 6px 6px 15px rgba(0,0,0,0.2);
+            animation: fadeInDown 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .app-container {
+            background: var(--panel-bg); border-radius: 20px; box-shadow: var(--shadow);
+            padding: 30px; width: 100%; max-width: 1400px; margin: 0 auto; flex-grow: 1;
+            border: 1px solid rgba(255,255,255,0.6); backdrop-filter: blur(15px);
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Settings Grid */
+        .top-controls {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px; margin-bottom: 30px; padding-bottom: 30px; border-bottom: 2px dashed #a5b1c2;
+        }
+
+        .control-group { display: flex; flex-direction: column; position: relative; }
+        .control-group label {
+            font-weight: 800; margin-bottom: 8px; color: var(--primary); font-size: 0.95rem;
+        }
+
+        .control-group input, .control-group select {
+            padding: 12px; border: 2px solid #d1d8e0; border-radius: 10px;
+            font-size: 1rem; font-weight: 600; color: var(--text-main);
+            background: rgba(255,255,255,0.9); transition: all 0.3s ease;
+        }
+
+        .control-group input:focus, .control-group select:focus {
+            border-color: var(--primary); box-shadow: 0 0 10px rgba(15, 76, 129, 0.2); transform: translateY(-2px);
+        }
+
+        .flex-row { display: flex; gap: 8px; margin-top: 8px; }
+        .btn-action {
+            flex: 1; padding: 10px; border-radius: 8px; border: none; cursor: pointer;
+            font-weight: bold; color: white; transition: 0.3s; font-size: 0.9rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn-action:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.15); }
+        .bg-success { background: var(--success); } .bg-success:hover { background: #219653; }
+        .bg-danger { background: var(--danger); } .bg-danger:hover { background: #c0392b; }
+
+        /* Action Bar */
+        .action-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            background: linear-gradient(to right, #f8f9fa, #e9ecef); padding: 20px;
+            border-radius: 15px; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;
+            border: 1px solid var(--border-color); box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .week-controls { display: flex; align-items: center; gap: 15px; }
+        .week-controls select {
+            padding: 12px; font-size: 1.2rem; font-weight: bold; border-radius: 10px;
+            border: 2px solid var(--primary); color: var(--primary); background: #fff; cursor: pointer;
+        }
+
+        .main-buttons button {
+            padding: 12px 25px; font-size: 1.1rem; font-weight: bold; border: none;
+            border-radius: 10px; cursor: pointer; margin-right: 10px; color: white;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.15); transition: 0.3s; position: relative;
+        }
+        .main-buttons button:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.2); }
+        .btn-primary { background-color: var(--primary); }
+        .btn-secondary { background-color: var(--secondary); color: #000 !important; }
+
+        /* Table Design */
+        .table-responsive { overflow-x: auto; border-radius: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.08); background: #fff; }
+        table { width: 100%; border-collapse: collapse; table-layout: auto; }
+        th, td { border: 2px solid #eaeff5; text-align: center; padding: 0; vertical-align: middle; }
+        th {
+            background: linear-gradient(180deg, #d1dfec 0%, #b8cbe0 100%);
+            color: var(--primary); font-weight: 900; font-size: 1.2rem; padding: 18px 10px;
+            text-shadow: 1px 1px 0px #fff;
+        }
+
+        td.subject-cell {
+            cursor: pointer; position: relative; background: transparent; transition: 0.2s; min-height: 60px; height: 100%;
+        }
+        td.subject-cell:hover { background: #f4f8fb; box-shadow: inset 0 0 10px rgba(15, 76, 129, 0.1); }
+        .cell-content { padding: 15px; font-size: 1.1rem; font-weight: 800; color: #34495e; min-height: 60px; line-height: 1.6; }
+
+        td.class-cell { background: #fafafa; width: 12%; }
+        td.class-cell input {
+            width: 100%; height: 60px; text-align: center; border: none; background: transparent;
+            font-weight: 900; font-size: 1.3rem; color: var(--primary);
+        }
+        td.class-cell input:focus { background: #fff; }
+
+        /* Dynamic Saturday Hide/Show logic */
+        .system-5 .col-sat { display: none !important; }
+
+        /* Custom Modal System */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 76, 129, 0.4); backdrop-filter: blur(8px);
+            display: none; align-items: center; justify-content: center; z-index: 9999;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-box {
+            background: #fff; padding: 30px; border-radius: 20px; width: 90%; max-width: 600px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2); transform: translateY(-30px) scale(0.95); transition: 0.3s ease;
+            border-top: 5px solid var(--primary);
+        }
+        .modal-overlay.active .modal-box { transform: translateY(0) scale(1); }
+        
+        .modal-title { font-size: 1.5rem; color: var(--primary); margin-bottom: 20px; font-weight: 900; }
+        .modal-input-text {
+            width: 100%; padding: 15px; border: 2px solid #ddd; border-radius: 10px;
+            font-size: 1.1rem; font-weight: bold; margin-bottom: 20px;
+        }
+        
+        /* Subject Chips Grid */
+        .subjects-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; justify-content: center; }
+        .subject-chip {
+            padding: 10px 18px; background: #f1f3f5; border: 2px solid #e2e8f0; border-radius: 30px;
+            cursor: pointer; font-weight: bold; font-size: 1rem; color: #495057; transition: 0.2s; user-select: none;
+        }
+        .subject-chip:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .subject-chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        .modal-actions { display: flex; justify-content: flex-end; gap: 15px; margin-top: 20px; border-top: 1px solid #eee; padding-top: 20px; }
+        .modal-actions button {
+            padding: 10px 25px; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: bold;
+            cursor: pointer; color: white; transition: 0.2s;
+        }
+
+        /* Footers */
+        footer { text-align: center; margin-top: 40px; padding: 20px; }
+        .footer-en { font-family: 'Arial Black', sans-serif; font-size: 1.3rem; color: #2c3e50; letter-spacing: 1px; margin-bottom: 15px; }
+        .footer-ar {
+            font-size: 2.5rem; font-weight: 900; color: #fff;
+            text-shadow: 0 0 10px #0f4c81, 0 0 20px #0f4c81, 0 0 40px #d4af37, 0 0 80px #d4af37;
+            animation: pulseGlow 2s infinite alternate;
+        }
+        @keyframes pulseGlow {
+            from { text-shadow: 0 0 10px #0f4c81, 0 0 20px #0f4c81, 0 0 30px #d4af37; transform: scale(1); }
+            to { text-shadow: 0 0 20px #0f4c81, 0 0 30px #0f4c81, 0 0 60px #d4af37; transform: scale(1.02); }
+        }
+
+        /* --- Print Styles (Official Layout) --- */
+        .print-only { display: none; }
+        @media print {
+            @page { 
+                size: A4 landscape; 
+                margin: 10mm; /* حواف رسمية ملائمة للطباعة */
+            }
+            body { background: #fff; color: #000; padding: 0; margin: 0; }
+            .no-print, footer, .top-controls, .action-bar, .main-title { display: none !important; }
+            .app-container { box-shadow: none; border: none; padding: 0; width: 100%; max-width: 100%; background: transparent; }
+            
+            .print-only { display: block; margin-bottom: 20px; }
+            
+            /* ترويسة الورقة الرسمية */
+            .print-header { 
+                display: flex; 
+                justify-content: space-between; 
+                font-weight: 900; 
+                font-size: 1.1rem; 
+                line-height: 1.7; 
+                color: #000; 
+                margin-bottom: 15px;
+            }
+            .print-header-side {
+                display: flex;
+                flex-direction: column;
+            }
+
+            /* عنوان الجدول الأساسي */
+            .print-title { 
+                text-align: center; 
+                font-size: 1.6rem; 
+                font-weight: 900; 
+                margin: 10px 0 20px 0; 
+                padding-bottom: 10px; 
+                border-bottom: 3px double #000; 
+                color: #000; 
+            }
+            
+            /* تنسيق الجدول في الطباعة */
+            table { 
+                border: 3px solid #000; 
+                width: 100%; 
+                page-break-inside: auto; /* يسمح للجدول بالتمدد بشكل صحيح */
+            }
+            tr {
+                page-break-inside: avoid; /* يمنع انقسام الصف الواحد بين صفحتين */
+                page-break-after: auto;
+            }
+            th, td { 
+                border: 2px solid #000; 
+                padding: 5px; 
+                color: #000; 
+            }
+            th { 
+                background-color: #e0e0e0 !important; 
+                -webkit-print-color-adjust: exact; 
+                color: #000; 
+                font-size: 1.2rem; 
+                padding: 10px;
+            }
+            .cell-content { 
+                font-size: 1.1rem; 
+                font-weight: bold; 
+                min-height: auto; 
+                color: #000; 
+                line-height: 1.4;
+            }
+            td.class-cell input { 
+                color: #000; 
+                font-size: 1.3rem; 
+                font-weight: 900; 
+                padding: 5px;
+            }
+            
+            /* منطقة التوقيعات الرسمية أسفل الورقة */
+            .print-footer { 
+                margin-top: 40px; 
+                display: flex; 
+                justify-content: space-between; 
+                font-weight: 900; 
+                font-size: 1.2rem; 
+                color: #000; 
+                page-break-inside: avoid;
+            }
+            .print-footer div { text-align: center; width: 30%; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1 class="main-title no-print">  منظومة التقييم الأسبوعي الشامل للمدارس </h1>
+
+    <div class="app-container">
+        
+        <div class="print-only">
+            <div class="print-header">
+                <div class="print-header-side" style="text-align: right;">
+                    <div id="p-gov">محافظة: الدقهلية</div>
+                    <div id="p-dir">مديرية: التربية والتعليم بالدقهلية</div>
+                    <div id="p-admin">إدارة: ميت غمر</div>
+                </div>
+                <div class="print-header-side" style="text-align: left;">
+                    <div id="p-school">مدرسة: </div>
+                    <div id="p-stage">المرحلة: </div>
+                    <div id="p-semester">الفصل الدراسي: </div>
+                </div>
+            </div>
+            <div class="print-title" id="p-main-title">
+                جدول التقييمات الاسبوعية خلال شهر ... للصف ...
+            </div>
+        </div>
+
+        <div class="top-controls no-print">
+            <div class="control-group">
+                <label>نظام الدوام</label>
+                <select id="sel-system" onchange="changeSystem()">
+                    <option value="5">٥ أيام (بدون السبت)</option>
+                    <option value="6">٦ أيام (بما فيها السبت)</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>المدرسة</label>
+                <select id="sel-school" onchange="saveData()"></select>
+                <div class="flex-row">
+                    <button class="btn-action bg-success" onclick="handleAddSchool()">إضافة مدرسة</button>
+                    <button class="btn-action bg-danger" onclick="handleDeleteSchool()">حذف</button>
+                </div>
+            </div>
+            <div class="control-group">
+                <label>المحافظة</label><input type="text" id="inp-gov" value="الدقهلية" oninput="saveData()">
+            </div>
+            <div class="control-group">
+                <label>المديرية</label><input type="text" id="inp-dir" value="مديرية التربية والتعليم بالدقهلية" oninput="saveData()">
+            </div>
+            <div class="control-group">
+                <label>الإدارة التعليمية</label><input type="text" id="inp-admin" value="إدارة ميت غمر التعليمية" oninput="saveData()">
+            </div>
+            <div class="control-group">
+                <label>المرحلة</label>
+                <select id="sel-stage" onchange="saveData()">
+                    <option value="ابتدائي">ابتدائي</option><option value="إعدادي">إعدادي</option><option value="ثانوي" selected>ثانوي</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>الفصل الدراسي</label>
+                <select id="sel-semester" onchange="saveData()">
+                    <option value="الفصل الدراسي الأول">الفصل الدراسي الأول</option><option value="الفصل الدراسي الثاني">الفصل الدراسي الثاني</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <label>الشهر والسنة</label><input type="text" id="inp-month" value="ديسمبر ٢٠٢٤" oninput="saveData()">
+            </div>
+            <div class="control-group">
+                <label>الصف الدراسي</label><input type="text" id="inp-grade" value="الأول" oninput="saveData()">
+            </div>
+        </div>
+
+        <div class="action-bar no-print">
+            <div class="week-controls">
+                <select id="sel-week" onchange="changeWeek()"></select>
+                <button class="btn-action bg-success" style="padding:12px;" onclick="handleAddWeek()">+ إضافة أسبوع</button>
+                <button class="btn-action bg-danger" style="padding:12px;" onclick="handleDeleteWeek()">- حذف</button>
+            </div>
+            <div class="main-buttons">
+                <button class="btn-primary" onclick="addRow()">+ إضافة فصل جديد</button>
+                <button class="btn-secondary" onclick="exportExcel()">تصدير Excel</button>
+                <button class="btn-primary" onclick="preparePrint()">🖨️ طباعة السجل الرسمي</button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table id="mainTable" class="system-5">
+                <thead>
+                    <tr>
+                        <th width="10%">الفصل</th>
+                        <th class="col-sat">السبت</th>
+                        <th>الأحد</th>
+                        <th>الاثنين</th>
+                        <th>الثلاثاء</th>
+                        <th>الأربعاء</th>
+                        <th>الخميس</th>
+                        <th width="5%" class="no-print">إجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="print-only">
+            <div class="print-footer">
+                <div>
+                    <p>مسئول الجدول</p><br><p>.............................</p>
+                </div>
+                <div>
+                    <p>وكيل شئون الطلبة / المعلمين</p><br><p>.............................</p>
+                </div>
+                <div>
+                    <p>مدير/ة إدارة المدرسة</p><br><p>.............................</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer class="no-print">
+        <div class="footer-en">All Rights Reserved &reg;&copy; Designed and Programmed by Mahmoud Mohamed</div>
+        <div class="footer-ar">ولا تنسونا من خالص دعائكم بظهر الغيب</div>
+    </footer>
+
+    <div id="customModal" class="modal-overlay no-print">
+        <div class="modal-box">
+            <h3 class="modal-title" id="modalTitle">العنوان</h3>
+            <input type="text" id="modalInput" class="modal-input-text" style="display:none;" placeholder="اكتب هنا...">
+            <div id="modalSubjects" class="subjects-grid" style="display:none;"></div>
+            <div class="modal-actions">
+                <button class="bg-danger" onclick="closeModal(false)">إلغاء</button>
+                <button class="bg-success" onclick="closeModal(true)">تأكيد وحفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. System Setup & Data ---
+        const stagesSubjects = {
+            "ابتدائي": ["لغة عربية", "رياضيات", "لغة انجليزية", "علوم", "دراسات", "تربية دينية", "مهارات مهنية", "تكنولوجيا", "البرمجة والذكاء الاصطناعي"],
+            "إعدادي": ["لغة عربية", "رياضيات", "لغة انجليزية", "علوم", "دراسات", "حاسب آلي", "تربية فنية", "البرمجة والذكاء الاصطناعي"],
+            "ثانوي": ["لغة عربية", "لغة أجنبية أولى", "لغة أجنبية ثانية", "رياضيات", "تاريخ", "جغرافيا", "فلسفة", "فيزياء", "كيمياء", "أحياء", "علوم متكاملة", "وطنية", "البرمجة والذكاء الاصطناعي"]
+        };
+
+        let defaultData = {
+            settings: {
+                schoolSystem: "5",
+                gov: "محافظة الدقهلية", dir: "مديرية التربية والتعليم بالدقهلية", admin: "إدارة ميت غمر التعليمية",
+                stage: "ثانوي", semester: "الفصل الدراسي الأول", month: "ديسمبر ٢٠٢٤", grade: "الأول",
+                currentSchool: "مدرسة محمد هاشم النقيب الثانوية المشتركة", currentWeek: "الأسبوع الأول"
+            },
+            schools: ["مدرسة محمد هاشم النقيب الثانوية المشتركة"],
+            weeks: ["الأسبوع الأول", "الأسبوع الثاني", "الأسبوع الثالث", "الأسبوع الرابع"],
+            tableData: {} 
+        };
+
+        let appData = JSON.parse(localStorage.getItem('evalData_v4')) || defaultData;
+        
+        Object.keys(appData.tableData).forEach(week => {
+            appData.tableData[week].forEach(row => {
+                if(row.sat === undefined) row.sat = "";
+            });
+        });
+
+        // --- 2. Custom Modal Engine ---
+        let modalState = { resolve: null, type: '', rowIndex: -1, dayKey: '' };
+
+        function showModal(options) {
+            return new Promise(resolve => {
+                modalState.resolve = resolve;
+                modalState.type = options.type;
+
+                document.getElementById('modalTitle').innerText = options.title;
+                document.getElementById('modalInput').style.display = 'none';
+                document.getElementById('modalSubjects').style.display = 'none';
+                document.getElementById('modalInput').value = '';
+                document.getElementById('modalSubjects').innerHTML = '';
+
+                if (options.type === 'prompt') {
+                    document.getElementById('modalInput').style.display = 'block';
+                    setTimeout(() => document.getElementById('modalInput').focus(), 100);
+                } 
+                else if (options.type === 'subjects') {
+                    document.getElementById('modalSubjects').style.display = 'flex';
+                    let currentList = options.currentValue ? options.currentValue.split('\n').filter(s => s.trim() !== '') : [];
+                    let stage = document.getElementById('sel-stage').value;
+                    let subs = stagesSubjects[stage] || stagesSubjects['ثانوي'];
+
+                    subs.forEach(sub => {
+                        let chip = document.createElement('div');
+                        chip.className = 'subject-chip' + (currentList.includes(sub) ? ' selected' : '');
+                        chip.innerText = sub;
+                        chip.onclick = () => chip.classList.toggle('selected');
+                        document.getElementById('modalSubjects').appendChild(chip);
+                    });
+                }
+                document.getElementById('customModal').classList.add('active');
+            });
+        }
+
+        function closeModal(isConfirm) {
+            let result = null;
+            if (isConfirm) {
+                if (modalState.type === 'prompt') result = document.getElementById('modalInput').value.trim();
+                else if (modalState.type === 'confirm') result = true;
+                else if (modalState.type === 'subjects') {
+                    let selected = Array.from(document.querySelectorAll('.subject-chip.selected')).map(el => el.innerText);
+                    result = selected.join('\n');
+                }
+            }
+            document.getElementById('customModal').classList.remove('active');
+            if (modalState.resolve) { modalState.resolve(result); modalState.resolve = null; }
+        }
+
+        // --- 3. App Initialization ---
+        window.onload = () => {
+            initSchools(); initWeeks(); loadSettings(); updateTableLayout(); renderTable();
+        };
+
+        function loadSettings() {
+            document.getElementById('sel-system').value = appData.settings.schoolSystem || "5";
+            document.getElementById('inp-gov').value = appData.settings.gov;
+            document.getElementById('inp-dir').value = appData.settings.dir;
+            document.getElementById('inp-admin').value = appData.settings.admin;
+            document.getElementById('sel-stage').value = appData.settings.stage;
+            document.getElementById('sel-semester').value = appData.settings.semester || "الفصل الدراسي الأول";
+            document.getElementById('inp-month').value = appData.settings.month;
+            document.getElementById('inp-grade').value = appData.settings.grade;
+            document.getElementById('sel-school').value = appData.settings.currentSchool;
+            document.getElementById('sel-week').value = appData.settings.currentWeek;
+        }
+
+        function saveData() {
+            appData.settings.schoolSystem = document.getElementById('sel-system').value;
+            appData.settings.gov = document.getElementById('inp-gov').value;
+            appData.settings.dir = document.getElementById('inp-dir').value;
+            appData.settings.admin = document.getElementById('inp-admin').value;
+            appData.settings.stage = document.getElementById('sel-stage').value;
+            appData.settings.semester = document.getElementById('sel-semester').value;
+            appData.settings.month = document.getElementById('inp-month').value;
+            appData.settings.grade = document.getElementById('inp-grade').value;
+            appData.settings.currentSchool = document.getElementById('sel-school').value;
+            appData.settings.currentWeek = document.getElementById('sel-week').value;
+            localStorage.setItem('evalData_v4', JSON.stringify(appData));
+        }
+
+        function changeSystem() {
+            saveData();
+            updateTableLayout();
+        }
+
+        function updateTableLayout() {
+            let table = document.getElementById('mainTable');
+            if(appData.settings.schoolSystem === "5") {
+                table.classList.add('system-5');
+            } else {
+                table.classList.remove('system-5');
+            }
+        }
+
+        // --- 4. Logic Functions (Async) ---
+        function initSchools() {
+            let sel = document.getElementById('sel-school'); sel.innerHTML = '';
+            appData.schools.forEach(sch => sel.add(new Option(sch, sch)));
+        }
+
+        async function handleAddSchool() {
+            let name = await showModal({ type: 'prompt', title: 'أدخل اسم المدرسة الجديدة:' });
+            if (name && !appData.schools.includes(name)) {
+                appData.schools.push(name); appData.settings.currentSchool = name;
+                initSchools(); saveData();
+            }
+        }
+
+        async function handleDeleteSchool() {
+            if(appData.schools.length <= 1) return await showModal({type:'confirm', title:'لا يمكن حذف المدرسة الوحيدة!'});
+            if(await showModal({ type: 'confirm', title: 'هل أنت متأكد من حذف المدرسة المحددة؟' })) {
+                appData.schools = appData.schools.filter(s => s !== document.getElementById('sel-school').value);
+                appData.settings.currentSchool = appData.schools[0];
+                initSchools(); saveData();
+            }
+        }
+
+        function initWeeks() {
+            let sel = document.getElementById('sel-week'); sel.innerHTML = '';
+            appData.weeks.forEach(w => sel.add(new Option(w, w)));
+        }
+
+        async function handleAddWeek() {
+            let name = await showModal({ type: 'prompt', title: 'أدخل اسم الأسبوع (مثال: الأسبوع الخامس):' });
+            if (name && !appData.weeks.includes(name)) {
+                appData.weeks.push(name); appData.settings.currentWeek = name;
+                initWeeks(); saveData(); renderTable();
+            }
+        }
+
+        async function handleDeleteWeek() {
+            if(appData.weeks.length <= 1) return await showModal({type:'confirm', title:'لا يمكن حذف الأسبوع الوحيد!'});
+            if(await showModal({ type: 'confirm', title: 'هل أنت متأكد من حذف الأسبوع الحالي؟' })) {
+                let current = appData.settings.currentWeek;
+                appData.weeks = appData.weeks.filter(w => w !== current);
+                delete appData.tableData[current];
+                appData.settings.currentWeek = appData.weeks[0];
+                initWeeks(); saveData(); renderTable();
+            }
+        }
+
+        function changeWeek() { saveData(); renderTable(); }
+
+        // --- 5. Table & Subjects Management ---
+        function renderTable() {
+            let currentW = appData.settings.currentWeek;
+            if(!appData.tableData[currentW]) {
+                appData.tableData[currentW] = [];
+                for(let i=1; i<=12; i++) appData.tableData[currentW].push({class: `${i}/1`, sat:"", sun:"", mon:"", tue:"", wed:"", thu:""});
+            }
+
+            let tbody = document.getElementById('tableBody'); tbody.innerHTML = '';
+            appData.tableData[currentW].forEach((row, index) => {
+                let tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="class-cell"><input type="text" value="${row.class}" oninput="updateClass(${index}, this.value)"></td>
+                    <td class="subject-cell col-sat" onclick="handleSubjectClick(${index}, 'sat')"><div class="cell-content">${row.sat.replace(/\n/g, '<br>')}</div></td>
+                    <td class="subject-cell" onclick="handleSubjectClick(${index}, 'sun')"><div class="cell-content">${row.sun.replace(/\n/g, '<br>')}</div></td>
+                    <td class="subject-cell" onclick="handleSubjectClick(${index}, 'mon')"><div class="cell-content">${row.mon.replace(/\n/g, '<br>')}</div></td>
+                    <td class="subject-cell" onclick="handleSubjectClick(${index}, 'tue')"><div class="cell-content">${row.tue.replace(/\n/g, '<br>')}</div></td>
+                    <td class="subject-cell" onclick="handleSubjectClick(${index}, 'wed')"><div class="cell-content">${row.wed.replace(/\n/g, '<br>')}</div></td>
+                    <td class="subject-cell" onclick="handleSubjectClick(${index}, 'thu')"><div class="cell-content">${row.thu.replace(/\n/g, '<br>')}</div></td>
+                    <td class="no-print"><button class="btn-action bg-danger" style="padding:6px 12px;" onclick="handleDeleteRow(${index})">حذف</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function handleSubjectClick(index, dayKey) {
+            let currentW = appData.settings.currentWeek;
+            let result = await showModal({ type: 'subjects', title: 'اختر المواد لهذه الحصة', currentValue: appData.tableData[currentW][index][dayKey] });
+            if (result !== null) {
+                appData.tableData[currentW][index][dayKey] = result;
+                localStorage.setItem('evalData_v4', JSON.stringify(appData));
+                renderTable();
+            }
+        }
+
+        function updateClass(index, value) {
+            let currentW = appData.settings.currentWeek;
+            appData.tableData[currentW][index].class = value;
+            localStorage.setItem('evalData_v4', JSON.stringify(appData));
+        }
+
+        function addRow() {
+            let currentW = appData.settings.currentWeek;
+            appData.tableData[currentW].push({class: "جديد", sat:"", sun:"", mon:"", tue:"", wed:"", thu:""});
+            renderTable(); saveData();
+        }
+
+        async function handleDeleteRow(index) {
+            if(await showModal({ type: 'confirm', title: 'هل أنت متأكد من حذف هذا الفصل؟' })) {
+                appData.tableData[appData.settings.currentWeek].splice(index, 1);
+                renderTable(); saveData();
+            }
+        }
+
+        // --- 6. Print & Export ---
+        function preparePrint() {
+            // توزيع البيانات على الترويسة يميناً ويساراً للتنسيق الرسمي
+            document.getElementById('p-gov').innerText = "محافظة: " + appData.settings.gov;
+            document.getElementById('p-dir').innerText = "مديرية: " + appData.settings.dir;
+            document.getElementById('p-admin').innerText = "إدارة: " + appData.settings.admin;
+            
+            document.getElementById('p-school').innerText = "مدرسة: " + appData.settings.currentSchool;
+            document.getElementById('p-stage').innerText = "المرحلة: " + appData.settings.stage;
+            document.getElementById('p-semester').innerText = "الفصل الدراسي: " + appData.settings.semester;
+            
+            let weekName = appData.settings.currentWeek;
+            document.getElementById('p-main-title').innerText = `جدول التقييمات الاسبوعية (${weekName}) خلال شهر ${appData.settings.month} للصف ${appData.settings.grade}`;
+            
+            window.print();
+        }
+
+        function exportExcel() {
+            let currentW = appData.settings.currentWeek;
+            let sys = appData.settings.schoolSystem;
+            let data = appData.tableData[currentW];
+            
+            let csv = "\uFEFFالفصل,";
+            if(sys === "6") csv += "السبت,";
+            csv += "الأحد,الاثنين,الثلاثاء,الأربعاء,الخميس\n";
+            
+            data.forEach(row => {
+                let clean = (str) => `"${(str||'').replace(/"/g, '""')}"`;
+                let rowStr = `${clean(row.class)},`;
+                if(sys === "6") rowStr += `${clean(row.sat)},`;
+                rowStr += `${clean(row.sun)},${clean(row.mon)},${clean(row.tue)},${clean(row.wed)},${clean(row.thu)}\n`;
+                csv += rowStr;
+            });
+
+            let blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            let link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `جدول_التقييمات_${currentW}.csv`;
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
+
